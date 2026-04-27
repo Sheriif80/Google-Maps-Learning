@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+class CustomGoogleMaps extends StatefulWidget {
+  const CustomGoogleMaps({super.key});
+
+  @override
+  State<CustomGoogleMaps> createState() => _CustomGoogleMapsState();
+}
+
+class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
+  late CameraPosition initialCameraPosition;
+  late CameraTargetBounds cameraTargetBounds;
+  late GoogleMapController googleMapController;
+  String? _mapStyle;
+  final Set<Marker> _markers = {};
+  @override
+  void initState() {
+    super.initState();
+    initialCameraPosition = const CameraPosition(
+      target: LatLng(24.7136, 46.6753),
+      zoom: 12,
+    );
+    loadMapStyle();
+    initMarkers();
+
+    // cameraTargetBounds = CameraTargetBounds(
+    //   LatLngBounds(
+    //     southwest: const LatLng(24.03722, 45.51944),
+    //     northeast: const LatLng(25.1125, 46.9125),
+    //   ),
+    // );
+  }
+
+  Future<void> loadMapStyle() async {
+    final String style = await rootBundle.loadString(
+      'assets/map_styles/night_map_style.json',
+    );
+    setState(() {
+      _mapStyle = style;
+    });
+  }
+
+  void initMarkers() {
+    final Marker marker = const Marker(
+      markerId: MarkerId("1"),
+      position: LatLng(27.940325075705758, 30.82264086735967),
+      infoWindow: InfoWindow(title: "Marker 1", snippet: "Marker 1"),
+    );
+    _markers.add(marker);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    googleMapController.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        GoogleMap(
+          // cameraTargetBounds: cameraTargetBounds,
+          markers: _markers,
+          style: _mapStyle,
+          onMapCreated: (controller) async {
+            googleMapController = controller;
+          },
+          initialCameraPosition: initialCameraPosition,
+        ),
+        Positioned(
+          bottom: 10,
+          right: 50,
+          left: 50,
+          child: ElevatedButton(
+            onPressed: () async {
+              await googleMapController.animateCamera(
+                CameraUpdate.newLatLng(
+                  const LatLng(27.940325075705758, 30.82264086735967),
+                ),
+              );
+            },
+            child: const Text("Change position"),
+          ),
+        ),
+      ],
+    );
+  }
+}
