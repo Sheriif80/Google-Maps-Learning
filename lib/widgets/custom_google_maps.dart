@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_maps_app/helpers/convert_marker.dart';
 import 'package:google_maps_app/models/place_model.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -43,16 +44,21 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     });
   }
 
-  void initMarkers() {
+  void initMarkers() async {
     // final Marker marker = const Marker(
     //   markerId: MarkerId("1"),
     //   position: LatLng(27.940325075705758, 30.82264086735967),
     //   infoWindow: InfoWindow(title: "Marker 1", snippet: "Marker 1"),
     // );
     // _markers.add(marker);
+    final BitmapDescriptor markerIcon = await getBytesFromAsset(
+      'assets/images/marker.png',
+      20,
+    );
 
     for (var place in places) {
       final Marker marker = Marker(
+        icon: markerIcon,
         markerId: MarkerId(place.placeId),
         position: place.location,
         infoWindow: InfoWindow(title: place.name),
