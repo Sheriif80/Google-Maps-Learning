@@ -17,6 +17,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   late GoogleMapController googleMapController;
   String? _mapStyle;
   final Set<Marker> _markers = {};
+  final Set<Polyline> _polylines = {};
   @override
   void initState() {
     super.initState();
@@ -25,7 +26,8 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       zoom: 12,
     );
     loadMapStyle();
-    initMarkers();
+    loadMarkers();
+    loadPolylines();
 
     // cameraTargetBounds = CameraTargetBounds(
     //   LatLngBounds(
@@ -44,7 +46,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     });
   }
 
-  void initMarkers() async {
+  void loadMarkers() async {
     // final Marker marker = const Marker(
     //   markerId: MarkerId("1"),
     //   position: LatLng(27.940325075705758, 30.82264086735967),
@@ -67,6 +69,22 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     }
   }
 
+  void loadPolylines() {
+    final Polyline polyline = const Polyline(
+      polylineId: PolylineId("1"),
+      startCap: Cap.roundCap,
+      endCap: Cap.roundCap,
+      color: Colors.red,
+      width: 2,
+      points: [
+        LatLng(27.93838245000422, 30.830657671574097),
+        LatLng(27.94020073694342, 30.820423155048243),
+        LatLng(27.940353510424057, 30.82302710542269),
+      ],
+    );
+    _polylines.add(polyline);
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -79,6 +97,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       children: [
         GoogleMap(
           // cameraTargetBounds: cameraTargetBounds,
+          polylines: _polylines,
           markers: _markers,
           style: _mapStyle,
           onMapCreated: (controller) async {
