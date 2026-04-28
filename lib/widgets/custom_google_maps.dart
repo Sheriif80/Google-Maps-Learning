@@ -18,6 +18,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   String? _mapStyle;
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
+  final Set<Polygon> _polygons = {};
   @override
   void initState() {
     super.initState();
@@ -28,6 +29,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     loadMapStyle();
     loadMarkers();
     loadPolylines();
+    loadPolygons();
 
     // cameraTargetBounds = CameraTargetBounds(
     //   LatLngBounds(
@@ -85,6 +87,29 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     _polylines.add(polyline);
   }
 
+  void loadPolygons() {
+    final Polygon polygon = Polygon(
+      fillColor: Colors.amber.withValues(alpha: 0.156),
+      strokeColor: Colors.amber,
+      strokeWidth: 2,
+      polygonId: const PolygonId("1"),
+      holes: const [
+        [
+          LatLng(27.92984087449142, 30.823771119258396),
+          LatLng(27.928959308979994, 30.82409298431092),
+          LatLng(27.929172702630176, 30.824441545804564),
+        ],
+      ],
+      points: const [
+        LatLng(27.92838245000422, 30.830657671574097),
+        LatLng(27.92020073694342, 30.820423155048243),
+        LatLng(27.930353510424057, 30.82302710542269),
+        LatLng(27.93533940596456, 30.81958314954695),
+      ],
+    );
+    _polygons.add(polygon);
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -97,6 +122,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       children: [
         GoogleMap(
           // cameraTargetBounds: cameraTargetBounds,
+          polygons: _polygons,
           polylines: _polylines,
           markers: _markers,
           style: _mapStyle,
