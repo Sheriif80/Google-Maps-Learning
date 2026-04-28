@@ -32,6 +32,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_maps_flutter: ^2.17.0
+  widget_to_marker: ^1.0.6
 
 dev_dependencies:
   flutter_lints: ^6.0.0
