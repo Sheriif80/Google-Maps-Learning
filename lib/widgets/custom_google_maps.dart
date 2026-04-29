@@ -1,8 +1,14 @@
+import 'dart:async';
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_maps_app/helpers/check_and_request_location_permission.dart';
+import 'package:google_maps_app/helpers/check_if_location_service_enabled.dart';
 import 'package:google_maps_app/helpers/convert_marker.dart';
 import 'package:google_maps_app/models/place_model.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:location/location.dart';
 
 class CustomGoogleMaps extends StatefulWidget {
   const CustomGoogleMaps({super.key});
@@ -14,12 +20,16 @@ class CustomGoogleMaps extends StatefulWidget {
 class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   late CameraPosition initialCameraPosition;
   late CameraTargetBounds cameraTargetBounds;
-  late GoogleMapController googleMapController;
+  GoogleMapController? googleMapController;
   String? _mapStyle;
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   final Set<Polygon> _polygons = {};
   final Set<Circle> _circles = {};
+
+  final Location location = Location();
+  StreamSubscription<LocationData>? locationSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -28,10 +38,11 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       zoom: 12,
     );
     loadMapStyle();
-    loadMarkers();
+    //  loadMarkers();
     loadPolylines();
     loadPolygons();
     loadCircles();
+    updateLocation();
 
     // cameraTargetBounds = CameraTargetBounds(
     //   LatLngBounds(
@@ -124,10 +135,53 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     _circles.add(circle);
   }
 
+  void getLocationData() async {
+    await location.changeSettings(
+      distanceFilter: 2,
+      //   accuracy: LocationAccuracy.balanced,
+    );
+    locationSubscription = location.onLocationChanged.listen((
+      locationData,
+    ) async {
+      if (googleMapController != null) {
+        final BitmapDescriptor markerIcon = await getBytesFromAsset(
+          'assets/images/blue_dot.png',
+          20,
+        );
+        final Marker marker = Marker(
+          icon: markerIcon,
+          markerId: const MarkerId("currentLocation"),
+          position: LatLng(locationData.latitude!, locationData.longitude!),
+        );
+
+        setState(() {
+          _markers.add(marker);
+          log(_markers.last.position.toString());
+        });
+        final CameraPosition cameraPosition = CameraPosition(
+          target: LatLng(locationData.latitude!, locationData.longitude!),
+          zoom: 18,
+        );
+        googleMapController?.animateCamera(
+          CameraUpdate.newCameraPosition(cameraPosition),
+        );
+      }
+    });
+  }
+
+  void updateLocation() async {
+    await checkIfLocationServiceIsEnabled(location);
+    final bool isGranted = await checkAndRequestLocationPermission(location);
+    if (isGranted) {
+      getLocationData();
+    }
+  }
+
   @override
   void dispose() {
     super.dispose();
-    googleMapController.dispose();
+    googleMapController?.dispose();
+    locationSubscription?.cancel();
   }
 
   @override
@@ -152,7 +206,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
           left: 50,
           child: ElevatedButton(
             onPressed: () async {
-              await googleMapController.animateCamera(
+              await googleMapController?.animateCamera(
                 CameraUpdate.newLatLng(
                   const LatLng(27.940325075705758, 30.82264086735967),
                 ),
