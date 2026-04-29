@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location Required for Tracking</string>
 	<key>CFBundleDisplayName</key>
 	<string>Google Maps App</string>
 	<key>CFBundleExecutable</key>
