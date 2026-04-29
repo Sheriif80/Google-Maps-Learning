@@ -19,6 +19,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   final Set<Polygon> _polygons = {};
+  final Set<Circle> _circles = {};
   @override
   void initState() {
     super.initState();
@@ -30,6 +31,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     loadMarkers();
     loadPolylines();
     loadPolygons();
+    loadCircles();
 
     // cameraTargetBounds = CameraTargetBounds(
     //   LatLngBounds(
@@ -110,6 +112,18 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     _polygons.add(polygon);
   }
 
+  void loadCircles() {
+    final Circle circle = Circle(
+      circleId: const CircleId('1'),
+      center: const LatLng(27.93462097893597, 30.81639097609728),
+      radius: 1000,
+      fillColor: Colors.blue.withValues(alpha: 0.125),
+      strokeColor: Colors.blue,
+      strokeWidth: 2,
+    );
+    _circles.add(circle);
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -122,6 +136,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       children: [
         GoogleMap(
           // cameraTargetBounds: cameraTargetBounds,
+          circles: _circles,
           polygons: _polygons,
           polylines: _polylines,
           markers: _markers,
