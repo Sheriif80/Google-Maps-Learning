@@ -3,10 +3,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_app/helpers/check_and_request_location_permission.dart';
-import 'package:google_maps_app/helpers/check_if_location_service_enabled.dart';
 import 'package:google_maps_app/helpers/convert_marker.dart';
 import 'package:google_maps_app/models/place_model.dart';
+import 'package:google_maps_app/services/location_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
 
@@ -27,8 +26,10 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   final Set<Polygon> _polygons = {};
   final Set<Circle> _circles = {};
 
-  final Location location = Location();
+  // final Location location = Location();
   StreamSubscription<LocationData>? locationSubscription;
+
+  late LocationService locationService;
 
   @override
   void initState() {
@@ -37,6 +38,7 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
       target: LatLng(24.7136, 46.6753),
       zoom: 12,
     );
+    locationService = LocationService();
     loadMapStyle();
     //  loadMarkers();
     loadPolylines();
@@ -135,45 +137,74 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
     _circles.add(circle);
   }
 
-  void getLocationData() async {
-    await location.changeSettings(
-      distanceFilter: 2,
-      //   accuracy: LocationAccuracy.balanced,
-    );
-    locationSubscription = location.onLocationChanged.listen((
-      locationData,
-    ) async {
-      if (googleMapController != null) {
-        final BitmapDescriptor markerIcon = await getBytesFromAsset(
-          'assets/images/blue_dot.png',
-          20,
-        );
-        final Marker marker = Marker(
-          icon: markerIcon,
-          markerId: const MarkerId("currentLocation"),
-          position: LatLng(locationData.latitude!, locationData.longitude!),
-        );
+  // void getLocationData() async {
+  //   await location.changeSettings(
+  //     distanceFilter: 2,
+  //     //   accuracy: LocationAccuracy.balanced,
+  //   );
+  //   locationSubscription = location.onLocationChanged.listen((
+  //     locationData,
+  //   ) async {
+  //     if (googleMapController != null) {
+  //       final BitmapDescriptor markerIcon = await getBytesFromAsset(
+  //         'assets/images/blue_dot.png',
+  //         20,
+  //       );
+  //       final Marker marker = Marker(
+  //         icon: markerIcon,
+  //         markerId: const MarkerId("currentLocation"),
+  //         position: LatLng(locationData.latitude!, locationData.longitude!),
+  //       );
 
-        setState(() {
-          _markers.add(marker);
-          log(_markers.last.position.toString());
-        });
-        final CameraPosition cameraPosition = CameraPosition(
-          target: LatLng(locationData.latitude!, locationData.longitude!),
-          zoom: 18,
-        );
-        googleMapController?.animateCamera(
-          CameraUpdate.newCameraPosition(cameraPosition),
-        );
-      }
-    });
-  }
+  //       setState(() {
+  //         _markers.add(marker);
+  //         log(_markers.last.position.toString());
+  //       });
+  //       final CameraPosition cameraPosition = CameraPosition(
+  //         target: LatLng(locationData.latitude!, locationData.longitude!),
+  //         zoom: 18,
+  //       );
+  //       googleMapController?.animateCamera(
+  //         CameraUpdate.newCameraPosition(cameraPosition),
+  //       );
+  //     }
+  //   });
+  // }
 
   void updateLocation() async {
-    await checkIfLocationServiceIsEnabled(location);
-    final bool isGranted = await checkAndRequestLocationPermission(location);
+    await locationService.checkIfLocationServiceIsEnabled();
+    final bool isGranted = await locationService
+        .checkAndRequestLocationPermission();
     if (isGranted) {
-      getLocationData();
+      locationSubscription = locationService.getRealTimeLocation((
+        locationData,
+      ) async {
+        if (googleMapController != null) {
+          final BitmapDescriptor markerIcon = await getBytesFromAsset(
+            'assets/images/blue_dot.png',
+            20,
+          );
+          final Marker marker = Marker(
+            icon: markerIcon,
+            markerId: const MarkerId("currentLocation"),
+            position: LatLng(locationData.latitude!, locationData.longitude!),
+          );
+
+          setState(() {
+            _markers.add(marker);
+            log(_markers.last.position.toString());
+          });
+          // final CameraPosition cameraPosition = CameraPosition(
+          //   target: LatLng(locationData.latitude!, locationData.longitude!),
+          //   zoom: 18,
+          // );
+          googleMapController?.animateCamera(
+            CameraUpdate.newLatLng(
+              LatLng(locationData.latitude!, locationData.longitude!),
+            ),
+          );
+        }
+      });
     }
   }
 
