@@ -172,39 +172,53 @@ class _CustomGoogleMapsState extends State<CustomGoogleMaps> {
   // }
 
   void updateLocation() async {
-    await locationService.checkIfLocationServiceIsEnabled();
-    final bool isGranted = await locationService
-        .checkAndRequestLocationPermission();
-    if (isGranted) {
-      locationSubscription = locationService.getRealTimeLocation((
-        locationData,
-      ) async {
-        if (googleMapController != null) {
-          final BitmapDescriptor markerIcon = await getBytesFromAsset(
-            'assets/images/blue_dot.png',
-            20,
-          );
-          final Marker marker = Marker(
-            icon: markerIcon,
-            markerId: const MarkerId("currentLocation"),
-            position: LatLng(locationData.latitude!, locationData.longitude!),
-          );
+    try {
+      await locationService.checkIfLocationServiceIsEnabled();
+      final bool isGranted = await locationService
+          .checkAndRequestLocationPermission();
+      if (isGranted) {
+        locationSubscription = locationService.getRealTimeLocation((
+          locationData,
+        ) async {
+          if (googleMapController != null) {
+            final BitmapDescriptor markerIcon = await getBytesFromAsset(
+              'assets/images/blue_dot.png',
+              20,
+            );
+            final Marker marker = Marker(
+              icon: markerIcon,
+              markerId: const MarkerId("currentLocation"),
+              position: LatLng(locationData.latitude!, locationData.longitude!),
+            );
 
-          setState(() {
-            _markers.add(marker);
-            log(_markers.last.position.toString());
-          });
-          // final CameraPosition cameraPosition = CameraPosition(
-          //   target: LatLng(locationData.latitude!, locationData.longitude!),
-          //   zoom: 18,
-          // );
-          googleMapController?.animateCamera(
-            CameraUpdate.newLatLng(
-              LatLng(locationData.latitude!, locationData.longitude!),
-            ),
+            setState(() {
+              _markers.add(marker);
+              log(_markers.last.position.toString());
+            });
+            // final CameraPosition cameraPosition = CameraPosition(
+            //   target: LatLng(locationData.latitude!, locationData.longitude!),
+            //   zoom: 18,
+            // );
+            googleMapController?.animateCamera(
+              CameraUpdate.newLatLng(
+                LatLng(locationData.latitude!, locationData.longitude!),
+              ),
+            );
+          }
+        });
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Location permission not granted')),
           );
         }
-      });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      }
     }
   }
 

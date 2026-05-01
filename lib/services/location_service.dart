@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'package:flutter/services.dart';
 import 'package:location/location.dart';
 
 class LocationService {
@@ -8,11 +8,21 @@ class LocationService {
   // handled in the UI and return widget based on the value
   // but for now , just throw exception if location service is disabled
   Future<void> checkIfLocationServiceIsEnabled() async {
-    bool isServiceEnabled = await location.serviceEnabled();
-    if (!isServiceEnabled) {
-      isServiceEnabled = await location.requestService();
+    try {
+      bool isServiceEnabled = await location.serviceEnabled();
       if (!isServiceEnabled) {
-        throw Exception("Location service is disabled, please enable it");
+        isServiceEnabled = await location.requestService();
+        if (!isServiceEnabled) {
+          throw Exception("Location service is disabled, please enable it");
+        }
+      }
+    } on PlatformException catch (e) {
+      if (e.code == 'SERVICE_STATUS_ERROR') {
+        // The service is not yet bound (common in release mode on fast startup). Wait and retry.
+        await Future.delayed(const Duration(milliseconds: 500));
+        await checkIfLocationServiceIsEnabled();
+      } else {
+        rethrow;
       }
     }
   }
